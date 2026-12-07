@@ -48,8 +48,10 @@ def analyze(email: Email):
         with conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS email_results (
-                    source TEXT NOT NULL, message_id TEXT NOT NULL,
-                    category TEXT NOT NULL, intent TEXT,
+                    source TEXT NOT NULL,
+                    message_id TEXT NOT NULL,
+                    category TEXT NOT NULL, 
+                    intent TEXT,
                     PRIMARY KEY (source, message_id)
                 )
             """)
