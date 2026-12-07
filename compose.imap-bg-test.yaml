@@ -1,0 +1,27 @@
+services:
+  imap-bg-test:
+    image: eshopi-mail-api
+    pull_policy: never
+    working_dir: /demo-code
+    tty: true
+    stdin_open: true
+    read_only: true
+    restart: "no"
+    command:
+      - python
+      - -B
+      - -m
+      - imap_auto_demo
+      - --data-dir
+      - /data
+      - --host
+      - "${ESHOPI_BG_IMAP_HOST:-invalid.example}"
+      - --user
+      - "${ESHOPI_BG_IMAP_USER:-test@example.invalid}"
+      - --subject
+      - "${ESHOPI_BG_SUBJECT:-DO-NOT-RUN}"
+      - --timeout
+      - "300"
+    volumes:
+      - ./mail-api:/demo-code:ro
+      - "${ESHOPI_BG_DATA:-./local-data/imap-bg}:/data"
