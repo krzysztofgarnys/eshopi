@@ -1,0 +1,77 @@
+{
+  "name": "Poczta • 03 Analiza i deduplikacja (DEMO)",
+  "nodes": [
+    {
+      "id": "ed022cd4-e89b-4145-b8f5-8cf2520f1f2e",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "145cd8e8-ba0e-4e50-9f3b-5defea28b3f9",
+      "name": "Fikcyjne wiadomości",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const source = 'demo';\nconst messages = [\n  {message_id: 'paczka-001', subject: 'Gdzie jest moja paczka?', body: 'Zamówienie 1042.'},\n  {message_id: 'spam-001', subject: 'Odbierz swoją wygraną', body: 'Kliknij po nagrodę.'},\n  {message_id: 'odbior-001', subject: 'Potwierdzam odbiór', body: 'Paczka dotarła.'},\n];\nreturn messages.map(message => ({json: {source, ...message}}));"
+      }
+    },
+    {
+      "id": "176ad6d6-a1c4-4f9c-82ce-3d0fb8b64581",
+      "name": "Analiza przez Python",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://mail-api:8000/emails/analyze",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Fikcyjne wiadomości",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fikcyjne wiadomości": {
+      "main": [
+        [
+          {
+            "node": "Analiza przez Python",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
