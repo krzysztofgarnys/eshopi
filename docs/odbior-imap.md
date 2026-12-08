@@ -20,5 +20,5 @@ UIDVALIDITY lub zapis niekompletny nie przesuwa kursora. Testy używają
 symulowanej sesji IMAP i nie wymagają sieci.
 
 Testy: w katalogu `mail-api` z zainstalowanymi zależnościami uruchom
-`python -B -m unittest -v`.
+`python -B -m unittest discover -s tests -t . -v`.
 

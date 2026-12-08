@@ -1,12 +1,15 @@
 param(
     [Parameter(Mandatory=$true)][string]$ImapHost,
     [Parameter(Mandatory=$true)][string]$MailboxUser,
-    [switch]$ConfirmNewMail
+    [switch]$ConfirmNewMail,
+    [switch]$AiShadow
 )
 $ErrorActionPreference = 'Stop'
 if (-not $ConfirmNewMail) { throw 'Explicitly confirm read-only processing of new INBOX messages with -ConfirmNewMail.' }
 $file = Join-Path $PSScriptRoot 'compose.imap-pilot.yaml'
-$prefix = @('compose','-p','eshopi-imap-pilot','-f',$file,'--profile','pilot')
+$prefix = @('compose','-p','eshopi-imap-pilot','-f',$file)
+if ($AiShadow) { $prefix += @('-f', (Join-Path $PSScriptRoot 'compose.imap-ai-shadow.yaml')) }
+$prefix += @('--profile','pilot')
 $values = @{
     ESHOPI_IMAP_PILOT_ENABLED = '1'
     ESHOPI_IMAP_PILOT_HOST = $ImapHost
@@ -21,6 +24,20 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot query Docker Compose.' }
     if ($old) { throw 'The pilot is already running. Check its logs; do not start a second copy.' }
     foreach ($key in $values.Keys) { [Environment]::SetEnvironmentVariable($key, $values[$key], 'Process') }
+    if ($AiShadow) {
+        & docker @prefix up -d ollama
+        if ($LASTEXITCODE -ne 0) { throw 'Could not start local Ollama. Prepare the model first.' }
+        $modelReady = $false
+        for ($n = 0; $n -lt 12; $n++) {
+            $models = & docker @prefix exec -T ollama ollama list 2>$null
+            if ($LASTEXITCODE -eq 0 -and $models -match '^qwen2\.5:1\.5b\s') { $modelReady = $true; break }
+            Start-Sleep -Milliseconds 500
+        }
+        if (-not $modelReady) {
+            & docker @prefix stop ollama
+            throw 'Local qwen2.5:1.5b is not available. Prepare the model first.'
+        }
+    }
     & docker @prefix up -d imap-pilot
     if ($LASTEXITCODE -ne 0) { throw 'Could not start the pilot container.' }
     $id = & docker @prefix ps -q imap-pilot

@@ -19,7 +19,7 @@ Istniejący endpoint `/emails/analyze` i workflow n8n pozostają bez zmian.
 W katalogu `mail-api`, w środowisku z zależnościami z `requirements.txt`:
 
 ```powershell
-python -B -m unittest -v
+python -B -m unittest discover -s tests -t . -v
 ```
 
 Test restartu kolejkuje wiadomość, uruchamia pracownika w osobnym procesie,

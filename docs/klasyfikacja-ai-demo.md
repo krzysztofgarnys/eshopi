@@ -23,6 +23,12 @@ błędem zamiast podawać fikcyjny wynik.
 To mały test kontrolny, nie ocena jakości w użyciu produkcyjnym. Nie podłączaj
 tego demo do prawdziwej poczty.
 
+## Gdzie szukać w kodzie
+
+- `mail-api/ai_mail_cases.py`: fikcyjne maile PL/EN i oczekiwane etykiety.
+- `mail-api/ai_mail_ollama.py`: instrukcja dla modelu, schemat JSON, wywołanie Ollamy i walidacja odpowiedzi.
+- `mail-api/ai_mail_demo.py`: uruchomienie testu, porównanie wyników i zapis raportu w SQLite.
+
 ## Zapis porównań
 
 Każdy zakończony przebieg w Compose zapisuje nowy wpis w `ai_eval_runs`

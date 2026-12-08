@@ -13,6 +13,7 @@ import warnings
 from pathlib import Path
 
 from imap_intake import IntakeError, poll_once
+from mail_ai_shadow import shadow_worker
 from mail_queue import process_next
 
 LOG = logging.getLogger("imap_pilot")
@@ -100,13 +101,18 @@ def main():
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
 
+    worker = shadow_worker() if os.environ.get("ESHOPI_IMAP_AI_SHADOW") == "1" else process_next
+
+    def drain(db_path):
+        return drain_ready(db_path, worker=worker)
+
     LOG.info("pilot_started_read_only")
     while not stop.is_set():
         try:
             result, processed = run_cycle(path, lambda: poll_remote(
                 path, host=host, user=user, mailbox=mailbox, source=source,
                 password=password,
-            ))
+            ), drain=drain)
         except IntakeError as exc:
             LOG.error("%s", exc)
             return 2

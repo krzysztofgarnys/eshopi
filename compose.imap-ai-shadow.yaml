@@ -1,0 +1,26 @@
+services:
+  imap-pilot:
+    environment:
+      ESHOPI_IMAP_AI_SHADOW: "1"
+    networks:
+      - default
+      - ai_shadow
+  ollama:
+    image: ollama/ollama:latest
+    pull_policy: never
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_MODELS: /model-store/models
+    volumes:
+      - existing_ai_models:/model-store:ro
+    networks:
+      - ai_shadow
+
+networks:
+  ai_shadow:
+    internal: true
+
+volumes:
+  existing_ai_models:
+    external: true
+    name: eshopi-ai-mail-demo_ai_models

@@ -26,7 +26,7 @@ class MailQueueTests(unittest.TestCase):
         return subprocess.check_output(
             [sys.executable, "-B", "-m", "mail_queue", "--db", str(self.db)],
             text=True,
-            cwd=Path(__file__).parent,
+            cwd=Path(__file__).resolve().parents[1],
         ).strip()
 
     def test_worker_starts_in_new_process_and_does_not_repeat(self):

@@ -11,7 +11,7 @@ services:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
     volumes:
-      - n8n_data:/home/node/.n8n
+      -8n_data:/home/node/.n8n n
     depends_on:
       - mail-api
   mail-api:
