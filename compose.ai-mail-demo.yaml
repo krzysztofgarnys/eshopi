@@ -1,0 +1,23 @@
+name: eshopi-ai-mail-demo
+services:
+  ollama:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - ai_models:/root/.ollama
+  evaluation:
+    profiles: ["test"]
+    image: eshopi-mail-api
+    pull_policy: never
+    working_dir: /demo
+    command: ["python", "-B", "-m", "ai_mail_demo"]
+    read_only: true
+    environment:
+      ESHOPI_AI_RESULTS_DB: /results/ai-comparison.db
+    volumes:
+      - ./mail-api:/demo:ro
+      - ai_results:/results
+volumes:
+  ai_models:
+  ai_results:
