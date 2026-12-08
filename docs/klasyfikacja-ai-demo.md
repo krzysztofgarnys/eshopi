@@ -5,7 +5,7 @@ na 26 wbudowanych, fikcyjnych mailach: 13 po polsku i 13 po angielsku. Nie ma po
 ani dostępu do pliku SQLite pilota. Nie trzeba klucza API. Ollama nie
 publikuje portu poza projektem Docker Compose; tryb chmurowy jest wyłączony.
 
-W katalogu projektu, z dostępnym obrazem `eshopi-mail-api`:
+W katalogu projektu, z dostępnym obrazem `eshopi-mail-pilot`:
 
 ```powershell
 docker compose -f compose.ai-mail-demo.yaml up -d ollama

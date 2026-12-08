@@ -1,64 +1,31 @@
-# Mail & Stock Monitor
+# eShopi: lokalny pilot poczty
 
-Lokalny projekt n8n + Python/FastAPI + SQLite. Obecna wersja demonstruje
-klasyfikację fikcyjnych e-maili i wykrywanie wiadomości już przeanalizowanych.
-Klasyfikator używa reguł, nie modelu AI. Nie wysyła wiadomości.
+SQLite, Python i Docker Compose. Pilot odczytuje nowe wiadomości przez IMAP, klasyfikuje je i zapisuje lokalne wyniki. Nie zmienia poczty ani nie wysyła odpowiedzi. Bez `-AiShadow` używa samych reguł; z tą flagą porównuje je z lokalnym Qwenem. Panel pokazuje wyniki reguł.
 
-- `compose.yaml` uruchamia n8n i API na jednej sieci Dockera.
-- `workflows/` zawiera importowalne demo i osobny szablon testu IMAP.
-- `mail-api/` zawiera analizator, Dockerfile i testy.
-- `docs/integracje.md` opisuje następne etapy: pocztę produkcyjną i stany magazynowe.
+## Start w PowerShellu
 
-## Uruchomienie lokalne
+Po uruchomieniu Docker Desktop przejdź do katalogu repozytorium i zbuduj obraz (pierwszy raz lub po zmianie zależności):
 
-1. Jeśli poprzednie n8n nadal działa na porcie 5680, skopiuj `.env.example`
-   do `.env` i zmień `N8N_PORT` na wolny port, np. 5681. Ten projekt
-   używa własnych wolumenów. Nie zastępuje i nie przenosi poprzedniej instancji.
-2. Uruchom z tego folderu: `docker compose up -d --build`.
-3. Otwórz http://localhost:5680 (albo wybrany port) i zaimportuj
-   `workflows/03-analiza-demo.json` przez menu **Import from File**.
-4. Kliknij **Execute workflow**. Na wyjściu kroku **Analiza przez Python**
-   zobaczysz `needs_reply` (z intencją `shipment_status`),
-   `suspected_spam` i `no_reply`. Przy pierwszym uruchomieniu
-   `duplicate` ma wartość `false`; przy drugim wartość `true`.
-5. Po `docker compose restart mail-api` ponów test. Flaga nadal ma
-   wartość `true`, bo wynik jest w wolumenie SQLite.
+```powershell
+docker compose -f compose.imap-pilot.yaml --profile pilot build imap-pilot
+```
 
-Testy jednostkowe: `docker compose run --rm --no-deps -v ./mail-api:/app mail-api python -B -m unittest discover -s tests -t . -v`.
-Docker API usługi nie jest publikowane na hoście. Prawdziwa poczta nie jest
-podłączana przez uruchomienie tego projektu. Plik bazy zawiera wyłącznie
-identyfikatory i klasyfikację, bez tematów i treści.
+Podstaw host IMAP i adres własnej skrzynki:
 
-## Przed commitem
+```powershell
+.\start-imap-pilot.ps1 -ImapHost imap.example.org -MailboxUser support@example.org -ConfirmNewMail
+```
 
-Sprawdź `git status --short`. Nie dodawaj prawdziwych e-maili, kluczy, eksportów konta
-n8n ani pliku bazy. Poświadczenia IMAP wpisuj tylko w lokalnym panelu n8n.
-Nie dodawaj sekretów do plików workflow, które mają zostać opublikowane.
+Wpisz hasło wyłącznie w tym terminalu; znaki nie są wyświetlane. Poczekaj na `pilot_poll`. Przy pierwszym połączeniu pilot pomija starszą pocztę. Po podpięciu tego samego wolumenu wznawia pracę od ostatniego zapisanego miejsca. `Ctrl+P`, potem `Ctrl+Q` odłącza terminal bez zatrzymywania pilota.
 
+- **AI:** przygotuj [lokalny model](docs/klasyfikacja-ai-demo.md), a potem uruchom skrypt z `-AiShadow`. [Instrukcja zmiany trybu](docs/imap-ai-shadow.md).
+- **Panel:** po pierwszym uruchomieniu pilota wykonaj `docker compose -f compose.mail-dashboard.yaml up -d` i otwórz [127.0.0.1:8091](http://127.0.0.1:8091/).
+- **Logi i pełna instrukcja:** [przewodnik eShopi](docs/przewodnik-eshopi.md), z opisem kodu, wolumenów i zapytaniem do SQLite.
 
-## 
-Uruchmienie testów.
+## Testy bez skrzynki
 
-python -B -m unittest discover -s tests -t . -v
+```powershell
+docker compose -f compose.imap-pilot.yaml --profile pilot run --rm --no-deps -T imap-pilot python -B -m unittest discover -s tests -t . -v
+```
 
-
-# Jak to działa:
-
-1. > docker compose build mail-api                 <-- mail-api to nazwa usługi w compose.yaml. M
-1.1 Compose znajduje usługę mail-api w compose.yaml.
-
-w pliku compose.yam komendya:
-volumes: - n8n_data:/home/node/.n8n                <-- n8n_data: trwały magazyn danych zarządzany przez
-                                                   <-- /home/node/.n8n: folder wewnątrz kontenera n8n, pod którym widzi on ten magazyn
-depends_on: 
-   - mail-api                                      <-- pod usługą n8n znaczy: gdy uruchamiasz n8n przez Compose, wystartuj najpierw mail-api, a potem n8n.
-
-build: ./mail-api                                  <-- wskazuje folder, z którego Docker może brać pliki
-
-environment: MAIL_DB_PATH: /data/mail-monitor.db   <-- ustawienie dla Pythona w kontenerze mail-api: „używaj bazy SQLite pod tym adresem”. 
-
-volumes:
-      - mail_analysis_data:/data                   <-- Gdy Python zapisze /data/mail-monitor.db, plik trafi do wolumenu mail_analysis_data.
-
-1.2. Z build: ./mail-api dowiaduje się, gdzie szukać Dockerfile i plików do budowy.
-1.3. Docker wykonuje instrukcje z Dockerfile: przygotowuje środowisko Pythona, instaluje zależności i kopiuje kod do obrazu eshopi-mail-api. Jeśli nic się nie zmieniło, może użyć wyników poprzedniej budowy.
+Nie publikuj haseł, plików `.env`, baz SQLite ani danych klientów. Nie usuwaj wolumenu pilota, jeśli chcesz zachować wyniki i punkt wznowienia.

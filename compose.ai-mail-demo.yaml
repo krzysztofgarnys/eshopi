@@ -8,7 +8,7 @@ services:
       - ai_models:/root/.ollama
   evaluation:
     profiles: ["test"]
-    image: eshopi-mail-api
+    image: eshopi-mail-pilot
     pull_policy: never
     working_dir: /demo
     command: ["python", "-B", "-m", "ai_mail_demo"]

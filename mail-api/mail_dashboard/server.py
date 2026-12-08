@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from mail_results import list_results
+from .mail_results import list_results
 
 LOG = logging.getLogger(__name__)
 HERE = Path(__file__).resolve().parent

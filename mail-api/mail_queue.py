@@ -1,7 +1,5 @@
 """Durable local queue for the rule-based classifier; no live IMAP or sends."""
 
-import argparse
-import os
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -91,23 +89,4 @@ def process_next(path, *, classifier=classify, now=None) -> str:
             """, (*key, category, intent))
         conn.execute("DELETE FROM mail_queue WHERE source=? AND message_id=?", key)
         return "processed"
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Process the local SQLite mail queue")
-    parser.add_argument("--db", default=os.environ.get("MAIL_DB_PATH", "/data/mail-monitor.db"))
-    parser.add_argument("--watch", action="store_true", help="poll continuously")
-    args = parser.parse_args()
-    while True:
-        outcome = process_next(args.db)
-        if not args.watch or outcome != "idle":
-            print(outcome, flush=True)
-        if not args.watch:
-            return
-        if outcome != "processed":
-            time.sleep(1)
-
-
-if __name__ == "__main__":
-    main()
 

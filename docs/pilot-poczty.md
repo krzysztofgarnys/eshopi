@@ -5,11 +5,11 @@ odbiera nowe wiadomości z INBOX. Przy pierwszym połączeniu ustawia punkt
 startowy bez pobierania historii. Kolejne uruchomienia z tym samym wolumenem
 wznawiają odbiór od zapisanego UID. Nie wysyła e-maili, niczego nie przenosi
 i nie oznacza jako przeczytane. Wynik zapisuje w `email_results`; tekst
-jest tymczasowo w `mail_queue`. Nie przekazuje treści do n8n ani modelu AI.
+jest tymczasowo w `mail_queue`. Bez flagi -AiShadow nie przekazuje treści do modelu AI.
 
 ## Uruchomienie
 
-Zbuduj podstawowy obraz `eshopi-mail-api` zgodnie z README. W PowerShellu,
+Zbuduj podstawowy obraz `eshopi-mail-pilot` zgodnie z [README](../README.md). W PowerShellu,
 w katalogu projektu, po zatwierdzeniu zakresu:
 
 ```powershell

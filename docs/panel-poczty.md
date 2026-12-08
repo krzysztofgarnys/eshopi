@@ -6,7 +6,7 @@ co 15 sekund; rytm sprawdzania poczty przez pilota pozostaje bez zmian.
 
 ## Uruchomienie
 
-Przygotuj lokalny obraz `eshopi-mail-api` i uruchom raz
+Przygotuj lokalny obraz `eshopi-mail-pilot` i uruchom raz
 [pilota IMAP](pilot-poczty.md), aby powstał wolumen z bazą. Następnie w katalogu
 projektu uruchom w PowerShellu:
 

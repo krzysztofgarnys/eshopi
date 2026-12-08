@@ -4,7 +4,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from mail_results import list_results
+from mail_dashboard.mail_results import list_results
 
 
 class MailResultsTests(unittest.TestCase):

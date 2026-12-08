@@ -1,7 +1,8 @@
 services:
   imap-pilot:
     profiles: ["pilot"]
-    image: eshopi-mail-api
+    image: eshopi-mail-pilot
+    build: ./mail-api
     pull_policy: never
     working_dir: /pilot-code
     command: ["python", "-B", "-m", "imap_pilot"]

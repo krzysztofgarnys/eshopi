@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from fastapi import HTTPException, Response
 
-from mail_dashboard import dashboard, dashboard_script, mail_results
+from mail_dashboard.server import dashboard, dashboard_script, mail_results
 
 
 class MailDashboardTests(unittest.TestCase):

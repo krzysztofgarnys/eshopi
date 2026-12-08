@@ -6,12 +6,12 @@ eShopi lokalnie pobiera nowe e-maile, rozpoznaje, które wymagają odpowiedzi, i
 
 | Chcesz… | Uruchom |
 | --- | --- |
-| Sprawdzić analizę bez podłączania skrzynki | Demo n8n lub test AI na fikcyjnych danych (sekcja 6 i sekcja 7) |
+| Sprawdzić AI bez podłączania skrzynki | Test AI na fikcyjnych danych (sekcja 6) |
 | Odczytywać nowe maile i klasyfikować je regułami | Pilota IMAP bez `-AiShadow` (sekcja 3) |
 | Porównać reguły z Qwenem na nowych mailach | Pilota IMAP z `-AiShadow` (sekcja 4) |
 | Przeglądać zapisane wyniki reguł w przeglądarce | Lokalny panel (sekcja 5) |
 
-Pilot odczytuje pocztę bezpośrednio w Pythonie. Do jego działania **nie potrzeba n8n**. Panel i demo n8n to osobne kontenery. Panel czyta bazę pilota, a demo n8n ma własną bazę.
+Pilot odczytuje pocztę bezpośrednio w Pythonie. Panel działa jako osobny kontener i czyta bazę pilota.
 
 ## 2. Przygotowanie: Windows, PowerShell i Docker
 
@@ -21,10 +21,10 @@ Uruchom Docker Desktop w trybie kontenerów Linux. W PowerShellu przejdź do kat
 Set-Location C:\git\eshopi
 docker compose version
 docker ps
-docker compose build mail-api
+docker compose -f compose.imap-pilot.yaml --profile pilot build imap-pilot
 ```
 
-Na innym komputerze dostosuj ścieżkę. `docker ps` może zwrócić pustą tabelę. Ważne, żeby nie zgłaszał błędu połączenia. `mail-api/Dockerfile` opisuje budowę obrazu Python/FastAPI. Compose opisuje, jakie usługi uruchomić, jak je połączyć i gdzie zapisywać dane. Obraz można zbudować bez uruchamiania n8n.
+Na innym komputerze dostosuj ścieżkę. Polecenie build przygotowuje obraz eshopi-mail-pilot z Pythonem i zależnościami; nie uruchamia kontenera ani nie odczytuje poczty. Compose podpina kod z folderu mail-api do kontenerów przy uruchomieniu.
 
 ## 3. Pilot IMAP: odbiór i reguły
 
@@ -57,7 +57,7 @@ Uruchamiaj te polecenia osobno. Pierwsze podgląda logi (`Ctrl+C` kończy podgl�
 
 ## 4. Qwen na nowych mailach: tryb porównawczy
 
-Najpierw pobierz lokalny model zgodnie z sekcja 7. Następnie zatrzymaj działającego pilota i uruchom go z flagą:
+Najpierw pobierz lokalny model zgodnie z sekcja 6. Następnie zatrzymaj działającego pilota i uruchom go z flagą:
 
 ```powershell
 docker stop eshopi-imap-pilot-imap-pilot-1
@@ -111,7 +111,7 @@ Po utworzeniu bazy pilota uruchom:
 docker compose -f compose.mail-dashboard.yaml up -d
 ```
 
-Otwórz [panel](http://127.0.0.1:8091/). Pokazuje maksymalnie 50 ostatnich wyników reguł, odświeża dane co 15 sekund i pozwala filtrować wiadomości wymagające odpowiedzi. Nie pokazuje treści ani wyniku AI. [mail_dashboard.py](../mail-api/mail_dashboard.py) udostępnia stronę i `GET /api/mail-results`; [mail_results.py](../mail-api/mail_results.py) odczytuje SQLite. Kontener montuje wolumen tylko do odczytu, a port jest dostępny wyłącznie lokalnie.
+Otwórz [panel](http://127.0.0.1:8091/). Pokazuje maksymalnie 50 ostatnich wyników reguł, odświeża dane co 15 sekund i pozwala filtrować wiadomości wymagające odpowiedzi. Nie pokazuje treści ani wyniku AI. [server.py](../mail-api/mail_dashboard/server.py) udostępnia stronę i `GET /api/mail-results`; [mail_results.py](../mail-api/mail_dashboard/mail_results.py) odczytuje SQLite. Kontener montuje wolumen tylko do odczytu, a port jest dostępny wyłącznie lokalnie.
 
 ```powershell
 docker compose -f compose.mail-dashboard.yaml stop dashboard
@@ -119,22 +119,9 @@ docker compose -f compose.mail-dashboard.yaml stop dashboard
 
 Jeśli port jest zajęty, ustaw przed startem `$env:ESHOPI_DASHBOARD_PORT = '8092'`. Jeśli pilot używa innego wolumenu niż domyślny, ustaw `ESHOPI_DASHBOARD_VOLUME` na jego rzeczywistą nazwę.
 
-## 6. Demo n8n i FastAPI, bez prawdziwej skrzynki
+## 6. Osobny test AI bez prywatnej poczty
 
-```powershell
-$env:N8N_PORT = '5681'
-docker compose up -d --build
-docker compose ps
-docker compose logs --tail 30 mail-api
-```
-
-Otwórz [n8n](http://localhost:5681/) i zaimportuj [03-analiza-demo.json](../workflows/03-analiza-demo.json) przez **Import from File**, a następnie wybierz **Execute workflow**. Node **Analiza przez Python** wysyła fikcyjne wiadomości do `POST http://mail-api:8000/emails/analyze`. `mail-api` to nazwa usługi w sieci Compose, a `8000` to port aplikacji Python. Port `5681` to port n8n na Windows; bez nadpisania domyślny to `5680`.
-
-Pierwsza analiza nowego identyfikatora daje `duplicate: false`, następna `true`. Wynik przeżywa restart `mail-api`, bo jego SQLite jest w wolumenie. [01-test-bez-skrzynki.json](../workflows/01-test-bez-skrzynki.json) to prosty test n8n. [02-imap-template.json](../workflows/02-imap-template.json) to osobny, nieaktywny szablon testowy IMAP, nie mechanizm używany przez pilota.
-
-## 7. Osobny test AI bez prywatnej poczty
-
-Przy działającym Dockerze i zbudowanym obrazie `eshopi-mail-api`:
+Przy działającym Dockerze i zbudowanym obrazie `eshopi-mail-pilot`:
 
 ```powershell
 docker compose -f compose.ai-mail-demo.yaml up -d ollama
@@ -145,26 +132,25 @@ docker compose -f compose.ai-mail-demo.yaml stop ollama
 
 Pierwsze uruchomienie pobiera obraz i wagi. Po zatrzymaniu dema wagi pozostają w wolumenie, z którego korzysta `-AiShadow`. Demo używa 26 fikcyjnych maili (13 PL, 13 EN). [ai_mail_cases.py](../mail-api/ai_mail_cases.py) zawiera przykłady i oczekiwane etykiety, [ai_mail_ollama.py](../mail-api/ai_mail_ollama.py) zleca klasyfikację i waliduje JSON, a [ai_mail_demo.py](../mail-api/ai_mail_demo.py) porównuje reguły z AI oraz zapisuje przebieg. Szczegóły metryk i zapytanie o pomyłki: [test klasyfikacji AI](klasyfikacja-ai-demo.md).
 
-## 8. Bazy i bezpieczeństwo
+## 7. Bazy i bezpieczeństwo
 
 | Dane | Lokalizacja |
 | --- | --- |
 | Pilot IMAP | `/pilot-data/pilot.db` w wolumenie `eshopi-imap-pilot_imap_pilot_data` |
-| Analizator demo n8n | `/data/mail-monitor.db` w osobnym wolumenie `mail_analysis_data` projektu Compose |
 | Testy AI | `/results/ai-comparison.db` w wolumenie `eshopi-ai-mail-demo_ai_results` |
 | Wagi Qwena | `eshopi-ai-mail-demo_ai_models` |
 
-Pilot trzyma treść tymczasowo w lokalnej kolejce; tabele wyników nie zapisują kopii treści. Demo zapisuje treść tylko **fikcyjnych** maili, obok oczekiwanych i uzyskanych etykiet. Nie publikuj plików baz, prawdziwych wiadomości, `.env`, haseł ani poświadczeń n8n. Nie używaj `docker compose down -v`, jeśli chcesz zachować dane. Panel zostaw na adresie lokalnym.
+Pilot trzyma treść tymczasowo w lokalnej kolejce; tabele wyników nie zapisują kopii treści. Demo zapisuje treść tylko **fikcyjnych** maili, obok oczekiwanych i uzyskanych etykiet. Nie publikuj plików baz, prawdziwych wiadomości, `.env` ani haseł. Nie używaj `docker compose down -v`, jeśli chcesz zachować dane. Panel zostaw na adresie lokalnym.
 
-## 9. Testy kodu i diagnostyka
+## 8. Testy kodu i diagnostyka
 
 Z katalogu repozytorium, po zbudowaniu obrazu:
 
 ```powershell
-docker compose run --rm --no-deps -v ./mail-api:/app mail-api python -B -m unittest discover -s tests -t . -v
+docker compose -f compose.imap-pilot.yaml --profile pilot run --rm --no-deps -T imap-pilot python -B -m unittest discover -s tests -t . -v
 ```
 
-Testy są w [mail-api/tests](../mail-api/tests). Do dodatkowych prób służą osobne scenariusze: [odbiór IMAP](odbior-imap.md), [kolejka i restart](kolejka-poczty.md), [pilot](pilot-poczty.md) oraz [tryb porównawczy](imap-ai-shadow.md).
+Testy są w [mail-api/tests](../mail-api/tests). Szczegóły: [pilot](pilot-poczty.md) i [tryb porównawczy](imap-ai-shadow.md).
 
 | Objaw | Co sprawdzić |
 | --- | --- |

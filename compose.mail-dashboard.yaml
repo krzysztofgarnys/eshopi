@@ -1,17 +1,17 @@
 name: eshopi-mail-dashboard
 services:
   dashboard:
-    image: eshopi-mail-api
+    image: eshopi-mail-pilot
     pull_policy: never
     working_dir: /dashboard
-    command: ["python", "-B", "-m", "uvicorn", "mail_dashboard:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    command: ["python", "-B", "-m", "uvicorn", "mail_dashboard.server:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
     ports:
       - "127.0.0.1:${ESHOPI_DASHBOARD_PORT:-8091}:8000"
     read_only: true
     security_opt:
       - no-new-privileges:true
     volumes:
-      - ./mail-api:/dashboard:ro
+      - ./mail-api/mail_dashboard:/dashboard/mail_dashboard:ro
       - pilot_data:/pilot-data:ro
 volumes:
   pilot_data:

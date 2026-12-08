@@ -24,7 +24,7 @@ class MailQueueTests(unittest.TestCase):
 
     def worker(self):
         return subprocess.check_output(
-            [sys.executable, "-B", "-m", "mail_queue", "--db", str(self.db)],
+            [sys.executable, "-B", "-c", "import sys; from mail_queue import process_next; print(process_next(sys.argv[1]))", str(self.db)],
             text=True,
             cwd=Path(__file__).resolve().parents[1],
         ).strip()
