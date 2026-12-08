@@ -8,10 +8,10 @@ publikuje portu poza projektem Docker Compose; tryb chmurowy jest wyłączony.
 W katalogu projektu, z dostępnym obrazem `eshopi-mail-pilot`:
 
 ```powershell
-docker compose -f compose.ai-mail-demo.yaml up -d ollama
-docker compose -f compose.ai-mail-demo.yaml exec -T ollama ollama pull qwen2.5:1.5b
-docker compose -f compose.ai-mail-demo.yaml run --rm evaluation
-docker compose -f compose.ai-mail-demo.yaml stop ollama
+docker compose -f mail-api/ai_demo/compose.ai-mail-demo.yaml up -d ollama
+docker compose -f mail-api/ai_demo/compose.ai-mail-demo.yaml exec -T ollama ollama pull qwen2.5:1.5b
+docker compose -f mail-api/ai_demo/compose.ai-mail-demo.yaml run --rm evaluation
+docker compose -f mail-api/ai_demo/compose.ai-mail-demo.yaml stop ollama
 ```
 
 Pierwszy start wymaga pobrania obrazu i wag modelu. Po pobraniu wagi zostają
@@ -25,9 +25,9 @@ tego demo do prawdziwej poczty.
 
 ## Gdzie szukać w kodzie
 
-- `mail-api/ai_mail_cases.py`: fikcyjne maile PL/EN i oczekiwane etykiety.
+- `mail-api/ai_demo/ai_mail_cases.py`: fikcyjne maile PL/EN i oczekiwane etykiety.
 - `mail-api/ai_mail_ollama.py`: instrukcja dla modelu, schemat JSON, wywołanie Ollamy i walidacja odpowiedzi.
-- `mail-api/ai_mail_demo.py`: uruchomienie testu, porównanie wyników i zapis raportu w SQLite.
+- `mail-api/ai_demo/ai_mail_demo.py`: uruchomienie testu, porównanie wyników i zapis raportu w SQLite.
 
 ## Zapis porównań
 

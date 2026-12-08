@@ -7,7 +7,7 @@ decydują o tym, co pokazuje panel; pilot niczego nie wysyła, nie przenosi
 i nie oznacza jako przeczytane.
 
 1. Przygotuj lokalną Ollamę i model `qwen2.5:1.5b` według
-   [instrukcji demo](klasyfikacja-ai-demo.md). Pilotaż używa istniejącego
+   [instrukcji demo](../mail-api/ai_demo/README.md). Pilotaż używa istniejącego
    wolumenu z modelami w trybie tylko do odczytu. Ollama nie ma
    opublikowanego portu i działa w wewnętrznej sieci Dockera, bez funkcji
    chmurowych.

@@ -3,8 +3,7 @@ import logging
 import sqlite3
 from contextlib import closing
 
-from ai_mail_cases import Case
-from ai_mail_ollama import InvalidPrediction, ModelUnavailable, predict
+from ai_mail_ollama import AiMailInput, InvalidPrediction, ModelUnavailable, predict
 from app import classify
 from mail_queue import process_next
 
@@ -46,7 +45,7 @@ def shadow_worker(model=DEFAULT_MODEL, *, predictor=predict):
 
         email = email_to_compare
         # The local model has a small context window. Keep this payload in memory.
-        sample = Case(email.message_id, email.subject[:250], email.body[:1500], "needs_review")
+        sample = AiMailInput(email.subject[:250], email.body[:1500])
         try:
             prediction = predictor(sample, model)
             status = "ok"

@@ -12,3 +12,7 @@ Panel uruchom w drugim PowerShellu:
 cd C:\git\eshopi
 docker compose -f compose.mail-dashboard.yaml up -d
 Otwórz panel poczty (http://127.0.0.1:8091/). Nie musisz uruchamiać n8n ani dema AI.
+
+
+# zatrzymanie pilota:
+docker stop eshopi-imap-pilot-imap-pilot-1

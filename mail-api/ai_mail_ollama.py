@@ -4,7 +4,22 @@ import json
 import urllib.error
 import urllib.request
 
-from ai_mail_cases import Case
+from dataclasses import dataclass
+from typing import Protocol
+
+
+class MailText(Protocol):
+    @property
+    def subject(self) -> str: ...
+
+    @property
+    def body(self) -> str: ...
+
+
+@dataclass(frozen=True)
+class AiMailInput:
+    subject: str
+    body: str
 
 
 ENDPOINT = "http://ollama:11434/api/chat"
@@ -233,7 +248,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def predict(case: Case, model: str, *, opener=None) -> tuple[str, str | None]:
+def predict(case: MailText, model: str, *, opener=None) -> tuple[str, str | None]:
     if opener is None:
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     payload = {

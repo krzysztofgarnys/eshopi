@@ -124,13 +124,13 @@ Jeśli port jest zajęty, ustaw przed startem `$env:ESHOPI_DASHBOARD_PORT = '809
 Przy działającym Dockerze i zbudowanym obrazie `eshopi-mail-pilot`:
 
 ```powershell
-docker compose -f compose.ai-mail-demo.yaml up -d ollama
-docker compose -f compose.ai-mail-demo.yaml exec -T ollama ollama pull qwen2.5:1.5b
-docker compose -f compose.ai-mail-demo.yaml run --rm evaluation
-docker compose -f compose.ai-mail-demo.yaml stop ollama
+docker compose -f mail-api/ai_demo/compose.ai-mail-demo.yaml up -d ollama
+docker compose -f mail-api/ai_demo/compose.ai-mail-demo.yaml exec -T ollama ollama pull qwen2.5:1.5b
+docker compose -f mail-api/ai_demo/compose.ai-mail-demo.yaml run --rm evaluation
+docker compose -f mail-api/ai_demo/compose.ai-mail-demo.yaml stop ollama
 ```
 
-Pierwsze uruchomienie pobiera obraz i wagi. Po zatrzymaniu dema wagi pozostają w wolumenie, z którego korzysta `-AiShadow`. Demo używa 26 fikcyjnych maili (13 PL, 13 EN). [ai_mail_cases.py](../mail-api/ai_mail_cases.py) zawiera przykłady i oczekiwane etykiety, [ai_mail_ollama.py](../mail-api/ai_mail_ollama.py) zleca klasyfikację i waliduje JSON, a [ai_mail_demo.py](../mail-api/ai_mail_demo.py) porównuje reguły z AI oraz zapisuje przebieg. Szczegóły metryk i zapytanie o pomyłki: [test klasyfikacji AI](klasyfikacja-ai-demo.md).
+Pierwsze uruchomienie pobiera obraz i wagi. Po zatrzymaniu dema wagi pozostają w wolumenie, z którego korzysta `-AiShadow`. Demo używa 26 fikcyjnych maili (13 PL, 13 EN). [ai_mail_cases.py](../mail-api/ai_demo/ai_mail_cases.py) zawiera przykłady i oczekiwane etykiety, [ai_mail_ollama.py](../mail-api/ai_mail_ollama.py) zleca klasyfikację i waliduje JSON, a [ai_mail_demo.py](../mail-api/ai_demo/ai_mail_demo.py) porównuje reguły z AI oraz zapisuje przebieg. Szczegóły metryk i zapytanie o pomyłki: [test klasyfikacji AI](../mail-api/ai_demo/README.md).
 
 ## 7. Bazy i bezpieczeństwo
 
@@ -147,7 +147,7 @@ Pilot trzyma treść tymczasowo w lokalnej kolejce; tabele wyników nie zapisuj�
 Z katalogu repozytorium, po zbudowaniu obrazu:
 
 ```powershell
-docker compose -f compose.imap-pilot.yaml --profile pilot run --rm --no-deps -T imap-pilot python -B -m unittest discover -s tests -t . -v
+docker compose -f compose.imap-pilot.yaml --profile pilot run --rm --no-deps -T imap-pilot python -B -m unittest discover -s . -t . -v
 ```
 
 Testy są w [mail-api/tests](../mail-api/tests). Szczegóły: [pilot](pilot-poczty.md) i [tryb porównawczy](imap-ai-shadow.md).

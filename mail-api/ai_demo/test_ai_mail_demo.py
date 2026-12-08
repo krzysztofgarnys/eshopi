@@ -6,7 +6,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from ai_mail_demo import CASES, ENDPOINT, InvalidPrediction, SCHEMA, evaluate, parse_prediction, predict, save_report
+from ai_demo.ai_mail_demo import CASES, ENDPOINT, InvalidPrediction, SCHEMA, evaluate, parse_prediction, predict, save_report
 
 
 class AiMailDemoTests(unittest.TestCase):

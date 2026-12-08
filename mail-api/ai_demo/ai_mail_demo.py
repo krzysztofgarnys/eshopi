@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 # Keep the demo imports available for tests and local benchmark scripts.
-from ai_mail_cases import CASES, Case
+from .ai_mail_cases import CASES, Case
 from ai_mail_ollama import (
     CATEGORIES,
     ENDPOINT,

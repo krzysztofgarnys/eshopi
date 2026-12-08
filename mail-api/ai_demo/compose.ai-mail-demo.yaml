@@ -11,12 +11,12 @@ services:
     image: eshopi-mail-pilot
     pull_policy: never
     working_dir: /demo
-    command: ["python", "-B", "-m", "ai_mail_demo"]
+    command: ["python", "-B", "-m", "ai_demo.ai_mail_demo"]
     read_only: true
     environment:
       ESHOPI_AI_RESULTS_DB: /results/ai-comparison.db
     volumes:
-      - ./mail-api:/demo:ro
+      - ..:/demo:ro
       - ai_results:/results
 volumes:
   ai_models:
