@@ -20,6 +20,7 @@ Wpisz hasło wyłącznie w tym terminalu; znaki nie są wyświetlane. Poczekaj n
 
 - **AI:** przygotuj [lokalny model](mail-api/ai_demo/README.md), a potem uruchom skrypt z `-AiShadow`. [Instrukcja zmiany trybu](docs/imap-ai-shadow.md).
 - **Panel:** po pierwszym uruchomieniu pilota wykonaj `docker compose -f compose.mail-dashboard.yaml up -d` i otwórz [127.0.0.1:8091](http://127.0.0.1:8091/).
+- **Telegram:** opcjonalne [powiadomienia na prywatnym czacie](docs/powiadomienia-telegram.md).
 - **Logi i pełna instrukcja:** [przewodnik eShopi](docs/przewodnik-eshopi.md), z opisem kodu, wolumenów i zapytaniem do SQLite.
 
 ## Testy bez skrzynki

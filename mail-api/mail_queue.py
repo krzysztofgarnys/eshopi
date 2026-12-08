@@ -55,7 +55,7 @@ def enqueue(path, email: Email) -> bool:
         return enqueue_in_transaction(conn, email)
 
 
-def process_next(path, *, classifier=classify, now=None) -> str:
+def process_next(path, *, classifier=classify, now=None, on_result=None) -> str:
     """Process one due job. Commit the result and remove the payload atomically."""
     now = int(time.time()) if now is None else now
     with _transaction(path) as conn:
@@ -87,6 +87,8 @@ def process_next(path, *, classifier=classify, now=None) -> str:
                 INSERT INTO email_results (source, message_id, category, intent)
                 VALUES (?, ?, ?, ?)
             """, (*key, category, intent))
+            if on_result is not None:
+                on_result(conn, key, category, intent)
         conn.execute("DELETE FROM mail_queue WHERE source=? AND message_id=?", key)
         return "processed"
 

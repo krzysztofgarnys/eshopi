@@ -1,0 +1,11 @@
+services:
+  imap-pilot:
+    environment:
+      ESHOPI_TELEGRAM_ENABLED: "1"
+      ESHOPI_TELEGRAM_CHAT_ID: "${ESHOPI_TELEGRAM_CHAT_ID:-}"
+    secrets:
+      - telegram_bot_token
+
+secrets:
+  telegram_bot_token:
+    file: ./secrets/telegram-token

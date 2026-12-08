@@ -28,7 +28,7 @@ def _save(path, email, model, status, prediction):
         """, (email.source, email.message_id, model, status, *prediction))
 
 
-def shadow_worker(model=DEFAULT_MODEL, *, predictor=predict):
+def shadow_worker(model=DEFAULT_MODEL, *, predictor=predict, on_result=None):
     """Wrap the existing queue worker; call AI only after the rule commit."""
     def work(path):
         email_to_compare = None
@@ -39,7 +39,7 @@ def shadow_worker(model=DEFAULT_MODEL, *, predictor=predict):
             email_to_compare = email
             return result
 
-        result = process_next(path, classifier=capture)
+        result = process_next(path, classifier=capture, on_result=on_result)
         if result != "processed" or email_to_compare is None:
             return result
 

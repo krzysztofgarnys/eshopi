@@ -10,11 +10,13 @@ import sqlite3
 import ssl
 import threading
 import warnings
+from functools import partial
 from pathlib import Path
 
 from imap_intake import IntakeError, poll_once
 from mail_ai_shadow import shadow_worker
 from mail_queue import process_next
+from telegram_alerts import TelegramAlerts, TelegramError, read_token
 
 LOG = logging.getLogger("imap_pilot")
 
@@ -83,6 +85,13 @@ def main():
         LOG.error("pilot_interval_must_be_30_to_900_seconds")
         return 2
     path = Path("/pilot-data/pilot.db")
+    telegram = None
+    if os.environ.get("ESHOPI_TELEGRAM_ENABLED") == "1":
+        try:
+            telegram = TelegramAlerts(os.environ.get("ESHOPI_TELEGRAM_CHAT_ID", "").strip(), read_token())
+        except TelegramError as exc:
+            LOG.error("%s", exc)
+            return 2
     try:
         # Never fall back to an echoing prompt.
         with warnings.catch_warnings():
@@ -101,7 +110,11 @@ def main():
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
 
-    worker = shadow_worker() if os.environ.get("ESHOPI_IMAP_AI_SHADOW") == "1" else process_next
+    on_result = telegram.enqueue if telegram else None
+    if os.environ.get("ESHOPI_IMAP_AI_SHADOW") == "1":
+        worker = shadow_worker(on_result=on_result)
+    else:
+        worker = partial(process_next, on_result=on_result)
 
     def drain(db_path):
         return drain_ready(db_path, worker=worker)
@@ -124,6 +137,14 @@ def main():
                      result.initialized, result.queued, processed)
         elif processed:
             LOG.info("pilot_processed_during_disconnect count=%d", processed)
+        if telegram and not stop.is_set():
+            try:
+                outcome = telegram.flush_one(path)
+            except sqlite3.Error:
+                LOG.warning("telegram_outbox_unavailable")
+            else:
+                if outcome != "idle":
+                    LOG.info("telegram_%s", outcome)
         stop.wait(interval)
     LOG.info("pilot_stopped")
     return 0

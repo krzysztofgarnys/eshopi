@@ -2,13 +2,19 @@ param(
     [Parameter(Mandatory=$true)][string]$ImapHost,
     [Parameter(Mandatory=$true)][string]$MailboxUser,
     [switch]$ConfirmNewMail,
-    [switch]$AiShadow
+    [switch]$AiShadow,
+    [ValidatePattern('^[1-9][0-9]{0,18}$')][string]$TelegramChatId
 )
 $ErrorActionPreference = 'Stop'
 if (-not $ConfirmNewMail) { throw 'Explicitly confirm read-only processing of new INBOX messages with -ConfirmNewMail.' }
 $file = Join-Path $PSScriptRoot 'compose.imap-pilot.yaml'
 $prefix = @('compose','-p','eshopi-imap-pilot','-f',$file)
 if ($AiShadow) { $prefix += @('-f', (Join-Path $PSScriptRoot 'compose.imap-ai-shadow.yaml')) }
+if ($TelegramChatId) {
+    $secret = Join-Path $PSScriptRoot 'secrets/telegram-token'
+    if (-not (Test-Path -LiteralPath $secret -PathType Leaf)) { throw 'Create the local Telegram token file first.' }
+    $prefix += @('-f', (Join-Path $PSScriptRoot 'compose.imap-telegram.yaml'))
+}
 $prefix += @('--profile','pilot')
 $values = @{
     ESHOPI_IMAP_PILOT_ENABLED = '1'
@@ -16,6 +22,7 @@ $values = @{
     ESHOPI_IMAP_PILOT_USER = $MailboxUser
     ESHOPI_IMAP_PILOT_MAILBOX = 'INBOX'
 }
+if ($TelegramChatId) { $values.ESHOPI_TELEGRAM_CHAT_ID = $TelegramChatId }
 $saved = @{}
 foreach ($key in $values.Keys) { $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process') }
 
