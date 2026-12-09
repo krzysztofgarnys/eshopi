@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from app import Email
 from imap_intake import PollResult
-from imap_pilot import main, run_cycle
+from imap_pilot import configured_password, main, run_cycle
 from mail_queue import enqueue
 
 
@@ -46,3 +46,30 @@ class ImapPilotTests(unittest.TestCase):
                              [("needs_reply", "shipment_status")])
         finally:
             conn.close()
+
+    @patch("imap_pilot.getpass.getpass", side_effect=AssertionError("unexpected password prompt"))
+    def test_password_from_file_preserves_spaces(self, prompt):
+        secret = self.db.with_name("secret")
+        secret.write_bytes(b" synthetic example \r\n")
+        with patch.dict(os.environ, {"ESHOPI_IMAP_PASSWORD_FILE": str(secret)}):
+            self.assertEqual(configured_password(), " synthetic example ")
+        prompt.assert_not_called()
+
+    @patch("imap_pilot.poll_remote")
+    @patch("imap_pilot.getpass.getpass", side_effect=AssertionError("unexpected password prompt"))
+    def test_invalid_configured_secret_stops_before_imap(self, prompt, poll):
+        secret = self.db.with_name("secret")
+        with patch.dict(os.environ, {
+            "ESHOPI_IMAP_PILOT_ENABLED": "1",
+            "ESHOPI_IMAP_PILOT_HOST": "imap.example.org",
+            "ESHOPI_IMAP_PILOT_USER": "pilot@example.org",
+            "ESHOPI_IMAP_PASSWORD_FILE": str(secret),
+            "ESHOPI_TELEGRAM_ENABLED": "0",
+        }):
+            with self.assertLogs("imap_pilot", level="ERROR") as errors:
+                self.assertEqual(main(), 2)
+            self.assertIn("pilot_password_file_unavailable", errors.output[0])
+            secret.write_bytes(b"first\nsecond\n")
+            self.assertEqual(main(), 2)
+        prompt.assert_not_called()
+        poll.assert_not_called()

@@ -1,0 +1,23 @@
+[Unit]
+Description=eShopi read-only IMAP pilot
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+PartOf=docker.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/eshopi
+Environment=COMPOSE_FILE=compose.imap-pilot.yaml:compose.imap-server.yaml:compose.imap-telegram.yaml
+EnvironmentFile=/opt/eshopi/.env.server
+ExecStart=/usr/bin/docker compose -p eshopi-imap-pilot --profile pilot up --exit-code-from imap-pilot imap-pilot
+ExecStop=/usr/bin/docker compose -p eshopi-imap-pilot --profile pilot stop imap-pilot
+Restart=on-failure
+RestartSec=20s
+RestartPreventExitStatus=2
+TimeoutStopSec=45s
+
+[Install]
+WantedBy=multi-user.target

@@ -66,6 +66,26 @@ def poll_remote(path, *, host, user, mailbox, source, password):
         raise IntakeError("IMAP protocol error; pilot stopped for review") from exc
 
 
+def configured_password():
+    secret_path = os.environ.get("ESHOPI_IMAP_PASSWORD_FILE")
+    if secret_path is not None:
+        try:
+            password = Path(secret_path).read_text(encoding="utf-8-sig").rstrip("\r\n")
+        except (OSError, UnicodeError):
+            raise IntakeError("pilot_password_file_unavailable") from None
+    else:
+        try:
+            # Never fall back to an echoing prompt.
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", getpass.GetPassWarning)
+                password = getpass.getpass("IMAP password: ")
+        except (getpass.GetPassWarning, EOFError, KeyboardInterrupt):
+            raise IntakeError("pilot_requires_private_interactive_password_input") from None
+    if not password or "\r" in password or "\n" in password or "\0" in password:
+        raise IntakeError("pilot_requires_one_nonempty_password")
+    return password
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     if os.environ.get("ESHOPI_IMAP_PILOT_ENABLED") != "1":
@@ -93,15 +113,9 @@ def main():
             LOG.error("%s", exc)
             return 2
     try:
-        # Never fall back to an echoing prompt.
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", getpass.GetPassWarning)
-            password = getpass.getpass("IMAP password: ")
-    except (getpass.GetPassWarning, EOFError, KeyboardInterrupt):
-        LOG.error("pilot_requires_private_interactive_password_input")
-        return 2
-    if not password or "\r" in password or "\n" in password:
-        LOG.error("pilot_requires_one_nonempty_password")
+        password = configured_password()
+    except IntakeError as exc:
+        LOG.error("%s", exc)
         return 2
     source = "imap:" + hashlib.sha256(json.dumps(
         [host.lower(), user, mailbox], ensure_ascii=True

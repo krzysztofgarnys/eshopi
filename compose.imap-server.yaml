@@ -1,0 +1,13 @@
+services:
+  imap-pilot:
+    tty: false
+    stdin_open: false
+    restart: "no" # systemd supervises this service and handles fatal errors.
+    environment:
+      ESHOPI_IMAP_PASSWORD_FILE: /run/secrets/imap_password
+    secrets:
+      - imap_password
+
+secrets:
+  imap_password:
+    file: ./secrets/imap-password
